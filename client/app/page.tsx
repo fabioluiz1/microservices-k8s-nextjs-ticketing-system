@@ -1,8 +1,10 @@
-import axiosClient from "@/lib/axios-client"
+'use client'
 
-export default async function Home() {
-  const client = await axiosClient()
-  const { data: { currentUser } } = await client.get('/api/users/currentuser')
+import { useUser } from "./user-provider"
+
+export default function Home() {
+  const { currentUser } = useUser()
+
   return (
     <h1>
       {!currentUser
