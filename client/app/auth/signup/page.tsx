@@ -6,6 +6,7 @@ import { useState } from "react"
 export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [errors, setErrors] = useState<any[]>([])
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -28,7 +29,7 @@ export default function SignupPage() {
     <form onSubmit={onSubmit}>
       <h1>Signup</h1>
       <ul>
-        {errors.filter(e => !e.field).map(
+        {errors?.filter(e => !e.field).map(
           e => <li key={e.message}>{e.message}</li>
         )}
       </ul>
@@ -36,7 +37,7 @@ export default function SignupPage() {
         <label>Email</label>
         <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
         <ul>
-          {errors.filter(e => e.field === 'email').map(
+          {errors?.filter(e => e.field === 'email').map(
             e => <li key={e.message}>{e.message}</li>
           )}
         </ul>
@@ -45,7 +46,7 @@ export default function SignupPage() {
         <label>Password</label>
         <input type="password" value={password} onChange={e => setPassword(e.target.value)} />
         <ul>
-          {errors.filter(e => e.field === 'password').map(
+          {errors?.filter(e => e.field === 'password').map(
             e => <li key={e.message}>{e.message}</li>
           )}
         </ul>
