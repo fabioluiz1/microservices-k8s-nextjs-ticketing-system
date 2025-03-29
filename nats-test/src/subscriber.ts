@@ -1,7 +1,8 @@
 import { AckPolicy, connect } from 'nats'
+import { connectionOptions } from './connection-options'
 
 async function getConsumer() {
-  const nc = await connect({ servers: 'localhost:4222' })
+  const nc = await connect(connectionOptions)
 
   const stream = 'ticket'
   const durable_name = 'tickets-stream'
