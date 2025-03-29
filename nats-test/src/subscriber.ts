@@ -1,9 +1,7 @@
-import { AckPolicy, connect } from 'nats'
-import { connectionOptions } from './connection-options'
+import { AckPolicy, connect, NatsConnection } from 'nats'
+import { connectionOptions, registerCloseEvents } from './connection-options'
 
-async function getConsumer() {
-  const nc = await connect(connectionOptions)
-
+async function getConsumer(nc: NatsConnection) {
   const stream = 'ticket'
   const durable_name = 'tickets-stream'
 
@@ -26,7 +24,8 @@ async function getConsumer() {
 }
 
 async function run() {
-  const consumer = await getConsumer()
+  const nc = await connect(connectionOptions)
+  const consumer = await getConsumer(nc)
 
   // Get the consumer and process messages
   consumer.consume({
@@ -38,7 +37,7 @@ async function run() {
     }
   })
   console.log('Started processing messages...')
+  return nc
 }
 
-console.clear()
-run().catch(console.error)
+run().then((nc) => { registerCloseEvents(nc) }).catch(console.error)

@@ -1,5 +1,5 @@
 import { connect } from 'nats'
-import { connectionOptions } from './connection-options'
+import { connectionOptions, registerCloseEvents } from './connection-options'
 
 /*
  * Videos 297 and 298
@@ -33,7 +33,9 @@ async function run() {
     JSON.stringify({ id: '123', title: 'concert', price: 20 })
   )
   console.log('Published', { event })
+
+  return nc
 }
 
-console.clear()
-run().catch(console.error)
+run().then((nc) => { registerCloseEvents(nc) }).catch(console.error)
+
