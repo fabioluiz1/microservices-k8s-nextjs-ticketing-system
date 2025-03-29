@@ -17,6 +17,10 @@ spec:
           image: nats:latest
           args:
             - "--jetstream"
+            - "-m"
+            - "8222"
+            - "--cluster_id"
+            - "ticketing-cluster"
 ---
 apiVersion: v1
 kind: Service
