@@ -1,7 +1,20 @@
-import { connect } from 'nats';
+import { connect } from 'nats'
 
 async function run() {
-  const nc = await connect({ servers: 'localhost:4222' });
+  const nc = await connect({ servers: 'localhost:4222' })
+
+  const stream = 'ticket';
+
+  // add a new durable consumer
+  // const jsm = await nc.jetstreamManager()
+  // const consumerInfo = await jsm.consumers.add(stream, {
+  //   durable_name: "me",
+  //   ack_policy: AckPolicy.Explicit,
+  // });
+  // console.log('Created:', { consumerInfo });
+
+  const js = nc.jetstream()
+  js.consumers.get(stream)
 
   // Get the consumer and process messages
   nc.subscribe('ticket.created', {
