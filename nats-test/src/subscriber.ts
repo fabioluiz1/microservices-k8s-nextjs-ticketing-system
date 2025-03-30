@@ -9,6 +9,7 @@ async function createClient() {
   })
 }
 
+console.clear()
 createClient().then((client) => {
   new TicketCreatedListener(client).listen()
 }).catch(console.error)
