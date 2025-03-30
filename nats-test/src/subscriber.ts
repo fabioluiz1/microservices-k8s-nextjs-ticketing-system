@@ -1,43 +1,14 @@
-import { AckPolicy, connect } from 'nats'
-import { connectionOptions } from './connection-options'
+import { JsMsg } from 'nats'
+import { Listener } from './base-listener'
 
-async function getConsumer() {
-  const nc = await connect({ ...connectionOptions, name: 'ticket-subscriber' })
+export class TicketCreatedListener extends Listener {
+  name = 'ticket'
+  filterSubjects = ['ticket.created']
 
-  const stream = 'ticket'
-  const durable_name = 'tickets-stream'
-
-  let consumer
-  const js = nc.jetstream()
-  try {
-    consumer = await js.consumers.get(stream, durable_name)
-    // console.log('Retrieved', { consumer })
-  } catch (err) {
-    const jsm = await nc.jetstreamManager()
-    const consumerInfo = await jsm.consumers.add(stream, {
-      durable_name,
-      ack_policy: AckPolicy.Explicit,
-    })
-    console.log('Created:', { consumerInfo })
-    consumer = await js.consumers.get(stream, durable_name)
+  onMessage(data: any, msg: JsMsg) {
+    console.log('Ticket Created:', { data })
+    msg.ack()
   }
-  return consumer
 }
 
-async function run() {
-  const consumer = await getConsumer()
-
-  // Get the consumer and process messages
-  consumer.consume({
-    callback(msg) {
-      const { subject, seq } = msg
-      const json = msg.json()
-      console.log('Received', { seq, subject, json })
-      msg.ack()
-    }
-  })
-  console.log('Started processing messages...')
-}
-
-console.clear()
-run().catch(console.error)
+new TicketCreatedListener().listen().catch(console.error)
