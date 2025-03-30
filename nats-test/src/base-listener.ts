@@ -1,10 +1,16 @@
 import { AckPolicy, connect, JsMsg } from 'nats'
 import { connectionOptions } from './connection-options'
+import { Subjects } from './subjects'
 
-export abstract class Listener {
+interface Event {
+  subject: Subjects
+  data: any
+}
+
+export abstract class Listener<T extends Event> {
   abstract name: string
-  abstract filterSubjects: string[]
-  abstract onMessage(data: any, msg: JsMsg): void
+  abstract subject: T['subject']
+  abstract onMessage(data: T['data'], msg: JsMsg): void
 
   private async createClient(optionsOverride: any = {}) {
     return connect({
@@ -31,7 +37,8 @@ export abstract class Listener {
 
   private async getConsumer(optionsOverride: any) {
     const client = await this.createClient(optionsOverride)
-    const { name, filterSubjects } = this
+    const { name, subject } = this
+    const filterSubjects = [subject]
 
     let consumer
     const js = client.jetstream()
